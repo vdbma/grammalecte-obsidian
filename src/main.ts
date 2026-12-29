@@ -1,12 +1,7 @@
 import {
 	Editor,
-	MarkdownView,
-	MarkdownFileInfo,
-	Modal,
 	Notice,
 	Plugin,
-	Workspace,
-	renderMatches,
 } from 'obsidian';
 import {
 	DEFAULT_SETTINGS,
@@ -43,10 +38,10 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 		and parses it into diagnostics
 		*/
 
-		var parsed_output = JSON.parse(grammalecte_json_out_raw);
+		const parsed_output = JSON.parse(grammalecte_json_out_raw);
 		const splitted_output = full_text.split("\n");
 		const cum_sum = [0]; // cum_sum[i] = number of caracters of all lines < i
-		var offset = 0;
+		let offset = 0;
 
 		for (const line of splitted_output){
 			offset = offset +line.length+1;
@@ -71,7 +66,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 
 				//console.log(`Abs start and end: ${abs_start}\t${abs_end}`);
 
-				var sugg_arr:string[] = gram_err.aSuggestions ?? [];
+				const sugg_arr:string[] = gram_err.aSuggestions ?? [];
 
 				diagnostics.push({
 					from: abs_start,
@@ -81,7 +76,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 					markClass:"grammalecte-lint-mark",
 					actions:sugg_arr.map(item => ({ name:item, apply(view, from, to) { view.dispatch({changes: {from, to, insert:item}}) } })), // dict en compréhension
 					renderMessage(view) { 
-						var div = view.dom.ownerDocument.createElement("div");
+						let div = view.dom.ownerDocument.createElement("div");
 						div.textContent = gram_err.sMessage;
 						div.classList.add("grammalecte-lint-message");
 						return div;
@@ -102,7 +97,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 
 				const spell_message = "Mot inconnu.";
 								
-				var sugg_arr:string[] = spell_err.aSuggestions ?? [];
+				const sugg_arr:string[] = spell_err.aSuggestions ?? [];
 
 
 				diagnostics.push({
@@ -114,7 +109,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 					actions:sugg_arr.map(item => ({ name:item, apply(view, from, to) { view.dispatch({changes: {from, to, insert:item}}) } })), // dict en compréhension
 
 					renderMessage(view) { 
-						var div = view.dom.ownerDocument.createElement("div");
+						let div = view.dom.ownerDocument.createElement("div");
 						div.textContent = spell_message;
 						div.classList.add("grammalecte-lint-message");
 						return div;
@@ -136,7 +131,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 			//console.log(`Texte de la note: ${full_text}`);
 
 			const grammalecte_dir = this.settings.grammalectePath;
-			var grammalecte_out = "";
+			let grammalecte_out = "";
 
 			const diagnosticPromise = new Promise<Diagnostic[]>((resolve,reject) => {
 				const grammalecte = spawn(this.settings.pythonExe, [path.join(grammalecte_dir,'grammalecte-cli.py'), '--file',tmp_file,'--json','--with_spell_sugg',...this.settings.extraArgs]);     
@@ -193,41 +188,10 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 		this.registerEditorExtension(grammalecteLinter);
 
 
-		// This adds a complex command that can check whether the current state of the app allows execution of the command
-		this.addCommand({
-			id: 'open-modal-complex',
-			name: 'Open modal (complex)',
-			checkCallback: (checking: boolean) => {
-				// Conditions to check
-				const markdownView =
-					this.app.workspace.getActiveViewOfType(MarkdownView);
-				if (markdownView) {
-					// If checking is true, we're simply "checking" if the command can be run.
-					// If checking is false, then we want to actually perform the operation.
-					if (!checking) {
-						new SampleModal(this.app).open();
-					}
-
-					// This command will only show up in Command Palette when the check function returns true
-					return true;
-				}
-				return false;
-			},
-		});
 
 		// This adds a settings tab so the user can configure various aspects of the plugin
 		this.addSettingTab(new GrammalecteObsidianSettingsTab(this.app, this));
 
-		// If the plugin hooks up any global DOM events (on parts of the app that doesn't belong to this plugin)
-		// Using this function will automatically remove the event listener when this plugin is disabled.
-		this.registerDomEvent(activeDocument, 'click', (_evt: MouseEvent) => {
-			new Notice('Click');
-		});
-
-		// When registering intervals, this function will automatically clear the interval when the plugin is disabled.
-		this.registerInterval(
-			window.setInterval(() => console.log('setInterval'), 5 * 60 * 1000),
-		);
 	}
 
 	/**
@@ -251,18 +215,5 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 	/** Saves the current settings to the plugin's `data.json`. */
 	async saveSettings() {
 		await this.saveData(this.settings);
-	}
-}
-
-/** A modal that shows a short message, opened by the sample commands. */
-class SampleModal extends Modal {
-	onOpen() {
-		const { contentEl } = this;
-		contentEl.setText('Woah!');
-	}
-
-	onClose() {
-		const { contentEl } = this;
-		contentEl.empty();
 	}
 }

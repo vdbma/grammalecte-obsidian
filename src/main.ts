@@ -47,7 +47,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 		const splitted_output = full_text.split("\n");
 		const cum_sum = [0]; // cum_sum[i] = number of caracters of all lines < i
 		
-		for (const i in splitted_output){
+		for (const i of splitted_output){
 			cum_sum.push(cum_sum[i]+splitted_output[i].length+1);// +1 for the removed "\n"
 		}
 
@@ -58,7 +58,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 
 		for (const d of parsed_output.data){
 			//console.log("Erreurs de grammaire:");
-			for (const gram_err of d.lGrammarErrors){
+			for (const gram_err in d.lGrammarErrors){
 				//console.log(`Start: ${gram_err.nStart}`);
 				//console.log(`End: ${gram_err.nEnd}`);
 				//console.log(`Message: ${gram_err.sMessage}`);
@@ -69,7 +69,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 
 				//console.log(`Abs start and end: ${abs_start}\t${abs_end}`);
 
-				var sugg_arr = gram_err.aSuggestions ?? [];
+				var sugg_arr:string[] = gram_err.aSuggestions ?? [];
 
 				diagnostics.push({
 					from: abs_start,
@@ -100,7 +100,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 
 				const spell_message = "Mot inconnu.";
 								
-				var sugg_arr = spell_err.aSuggestions ?? [];
+				var sugg_arr:string[] = spell_err.aSuggestions ?? [];
 
 
 				diagnostics.push({

@@ -1,8 +1,8 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
-import MyPlugin from './main';
+import GrammalecteObsidianPlugin from './main';
 
 /** The settings this plugin saves. */
-export interface GrammalecteObsidianPlugin {
+export interface GrammalecteObsidianPluginSettings {
 	/** An example text setting. */
 	grammalectePath: string;
 	pythonExe:string;
@@ -11,7 +11,7 @@ export interface GrammalecteObsidianPlugin {
 }
 
 /** The value of each setting until the user changes it. */
-export const DEFAULT_SETTINGS: GrammalecteObsidianPlugin = {
+export const DEFAULT_SETTINGS: GrammalecteObsidianPluginSettings = {
 	grammalectePath: '~/',
 	pythonExe: "python3",
 	delay:1500, //in ms

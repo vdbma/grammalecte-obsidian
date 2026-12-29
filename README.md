@@ -1,4 +1,4 @@
-# Grammalecte Obsidian
+# Grammalecte NoAI
 
 Ceci est un plugin pour Obsidian pour utiliser grammalecte sur vos notes.
 

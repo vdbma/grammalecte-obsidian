@@ -83,7 +83,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 					continue;
 				}
 				const abs_start = gram_err.nStart+offset; 
-				const abs_end =gram_err.nEnd+ offset; 
+				const abs_end = gram_err.nEnd+ offset; 
 
 				//console.log(`Abs start and end: ${abs_start}\t${abs_end}`);
 
@@ -111,8 +111,12 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 				//console.log(`End: ${spell_err.nEnd}`);
 				//console.log(`Suggestion: ${spell_err.aSuggestions}`);
 
-				const abs_start = spell_err.nStart+cum_sum[d.iParagraph-1]; // grammalecte is Fortran array index
-				const abs_end =spell_err.nEnd+ cum_sum[d.iParagraph-1]; // grammalecte is Fortran array index
+				const offset = cum_sum[d.iParagraph - 1];// grammalecte is Fortran array index
+				if (offset === undefined) {
+					continue;
+				}
+				const abs_start = gram_err.nStart+offset; 
+				const abs_end = gram_err.nEnd+ offset; 
 
 				//console.log(`Abs start and end: ${abs_start}\t${abs_end}`);
 

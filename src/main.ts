@@ -17,12 +17,30 @@ import {linter, Diagnostic} from "@codemirror/lint";
 import {mkdtemp, writeFile,rm} from "fs/promises";
 import {tmpdir} from 'os';
 
-// Remember to rename these classes and interfaces!
 
-/**
- * The plugin's entry point. Obsidian creates one instance of this class
- * when the plugin is enabled and calls {@link GrammalecteObsidianPlugin.onload}.
- */
+interface GrammarError {
+    nStart: number;
+    nEnd: number;
+    sMessage: string;
+    aSuggestions?: string[];
+}
+
+interface SpellingError {
+    nStart: number;
+    nEnd: number;
+    aSuggestions?: string[];
+}
+
+interface GrammalecteParagraph {
+    iParagraph: number;
+    lGrammarErrors: GrammarError[];
+    lSpellingErrors: SpellingError[];
+}
+
+interface GrammalecteResult {
+    data: GrammalecteParagraph[];
+}
+
 export default class GrammalecteObsidianPlugin extends Plugin {
 	/** The current settings, loaded in {@link GrammalecteObsidianPlugin.onload}. */
 	settings!: GrammalecteObsidianPluginSettings;
@@ -38,7 +56,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 		and parses it into diagnostics
 		*/
 
-		const parsed_output = JSON.parse(grammalecte_json_out_raw);
+		const parsed_output = JSON.parse(grammalecte_json_out_raw) as GrammalecteResult;
 		const splitted_output = full_text.split("\n");
 		const cum_sum = [0]; // cum_sum[i] = number of caracters of all lines < i
 		let offset = 0;

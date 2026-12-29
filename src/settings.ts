@@ -34,7 +34,7 @@ export class GrammalecteObsidianSettingsTab extends PluginSettingTab {
 		containerEl.empty();
 
 		new Setting(containerEl)
-			.setName('Grammalecte Path')
+			.setName('Grammalecte path')
 			.setDesc("The path to the grammalecte-cli.py file.")
 			.addText((text) =>
 				text

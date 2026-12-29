@@ -182,7 +182,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 						const diagnostics = this.parseDiagnostics(grammalecte_out,full_text);
 						resolve(diagnostics);
 					} catch (error) {
-						reject(error);
+    					reject(error instanceof Error ? error : new Error(String(error)));
 					}
 
 				});

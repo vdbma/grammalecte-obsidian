@@ -46,9 +46,11 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 		var parsed_output = JSON.parse(grammalecte_json_out_raw);
 		const splitted_output = full_text.split("\n");
 		const cum_sum = [0]; // cum_sum[i] = number of caracters of all lines < i
-		
-		for (const i of splitted_output){
-			cum_sum.push(cum_sum[i]+splitted_output[i].length+1);// +1 for the removed "\n"
+		var offset = 0;
+
+		for (const line of splitted_output){
+			offset = offset +line.length+1;
+			cum_sum.push(offset);// +1 for the removed "\n"
 		}
 
 		//console.log(parsed_output);
@@ -58,7 +60,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 
 		for (const d of parsed_output.data){
 			//console.log("Erreurs de grammaire:");
-			for (const gram_err in d.lGrammarErrors){
+			for (const gram_err of d.lGrammarErrors){
 				//console.log(`Start: ${gram_err.nStart}`);
 				//console.log(`End: ${gram_err.nEnd}`);
 				//console.log(`Message: ${gram_err.sMessage}`);
@@ -186,7 +188,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 		const grammalecteLinter = linter(async view => {
 			const diagnostics = await this.checkGrammar(view.state.doc.toString());
 			return diagnostics;},
-			this.settings.delay
+			{delay: this.settings.delay}
 			);
 		this.registerEditorExtension(grammalecteLinter);
 

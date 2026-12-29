@@ -65,9 +65,9 @@ export class GrammalecteObsidianSettingsTab extends PluginSettingTab {
 			.addText((text) =>
 				text
 					.setPlaceholder('1500')
-					.setValue(this.plugin.settings.delay)
+					.setValue(String(this.plugin.settings.delay))
 					.onChange(async (value) => {
-						this.plugin.settings.delay = value;
+						this.plugin.settings.delay = parseInt(value);
 						await this.plugin.saveSettings();
 					}),
 			);
@@ -78,9 +78,9 @@ export class GrammalecteObsidianSettingsTab extends PluginSettingTab {
 			.addTextArea((text) =>
 				text
 					.setPlaceholder("--context\n--personal_dict\n/home/user/Documents/dictionary.json")
-					.setValue(this.plugin.settings.extraArgs)
+					.setValue(this.plugin.settings.extraArgs.join("\n"))
 					.onChange(async (value) => {
-						this.plugin.settings.extraArgs = value;
+						this.plugin.settings.extraArgs = value.split("\n");
 						await this.plugin.saveSettings();
 					}),
 			);

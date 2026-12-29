@@ -159,7 +159,13 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 			let grammalecte_out = "";
 
 			const diagnosticPromise = new Promise<Diagnostic[]>((resolve,reject) => {
-				const grammalecte = spawn(this.settings.pythonExe, [path.join(grammalecte_dir,'grammalecte-cli.py'), '--file',tmp_file,'--json','--with_spell_sugg',...this.settings.extraArgs]);     
+				let cli_args:string[] = [path.join(grammalecte_dir,'grammalecte-cli.py'), '--file',tmp_file,'--json','--with_spell_sugg']
+				if (this.settings.extraArgs.length > 0){
+					for (const arg of this.settings.extraArgs.split(" ")){
+						cli_args.push(arg)
+					}
+				}
+				const grammalecte = spawn(this.settings.pythonExe, cli_args);     
 				
 				grammalecte.stdout.on('data', (data) => {
 					grammalecte_out += data;

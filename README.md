@@ -2,7 +2,7 @@
 
 Ceci est un plugin pour Obsidian pour utiliser grammalecte sur vos notes.
 
-Vous avez besoin de [grammalecte](https://www.grammalecte.net/) (et de python) por l'utiliser.
+Vous avez besoin de [grammalecte](https://www.grammalecte.net/) (et de python) pour l'utiliser.
 
 ![preview](./screenshot.png)
 
@@ -17,6 +17,12 @@ Vous pouvez changer les options suivantes:
 **Delay** Le délais (en ms) avant que le parser ne fasse une passe sur le document
 
 **Extra args** arguments additionnels à passer directement à la CLI de grammalecte.
+
+Option conseillée :
+
+```
+--rule_off apostrophe_typographique
+```
 
 ## No AI
 

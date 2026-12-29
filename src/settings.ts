@@ -7,7 +7,7 @@ export interface GrammalecteObsidianPluginSettings {
 	grammalectePath: string;
 	pythonExe:string;
 	delay:number;
-	extraArgs:string[];
+	extraArgs:string;
 }
 
 /** The value of each setting until the user changes it. */
@@ -15,7 +15,7 @@ export const DEFAULT_SETTINGS: GrammalecteObsidianPluginSettings = {
 	grammalectePath: '~/',
 	pythonExe: "python3",
 	delay:1500, //in ms
-	extraArgs:[]
+	extraArgs:""
 };
 
 /** The plugin's tab in the Obsidian settings window. */
@@ -74,13 +74,13 @@ export class GrammalecteObsidianSettingsTab extends PluginSettingTab {
 		
 		new Setting(containerEl)
 			.setName('Extra args')
-			.setDesc("Your custom args for grammalecte-cli.py. One per line.")
+			.setDesc("Your custom args for grammalecte-cli.py.")
 			.addTextArea((text) =>
 				text
 					.setPlaceholder("--context\n--personal_dict\n/home/user/Documents/dictionary.json")
-					.setValue(this.plugin.settings.extraArgs.join("\n"))
+					.setValue(this.plugin.settings.extraArgs)
 					.onChange(async (value) => {
-						this.plugin.settings.extraArgs = value.split("\n");
+						this.plugin.settings.extraArgs = value;
 						await this.plugin.saveSettings();
 					}),
 			);

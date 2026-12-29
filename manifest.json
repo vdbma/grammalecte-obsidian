@@ -1,8 +1,8 @@
 {
 	"id": "grammalecte-noai",
 	"name": "Grammalecte NoAI",
-	"version": "1.0.1",
-	"minAppVersion": "1.0.1",
+	"version": "1.0.2",
+	"minAppVersion": "1.0.2",
 	"description": "Use grammalecte for your note, with a tool that was not vibecoded.",
 	"author": "vdbma",
 	"authorUrl": "https://github.com/vdbma",

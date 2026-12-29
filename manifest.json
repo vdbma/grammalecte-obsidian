@@ -3,7 +3,7 @@
 	"name": "Grammalecte NoAI",
 	"version": "1.0.0",
 	"minAppVersion": "1.0.0",
-	"description": "A plugin to use grammalecte within obsidian that was not vibecoded.",
+	"description": "Use grammalecte for your note, with a tool that was not vibecoded.",
 	"author": "vdbma",
 	"authorUrl": "https://github.com/vdbma",
 	"isDesktopOnly": true

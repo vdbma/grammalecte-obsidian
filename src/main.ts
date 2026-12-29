@@ -115,8 +115,8 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 				if (offset === undefined) {
 					continue;
 				}
-				const abs_start = gram_err.nStart+offset; 
-				const abs_end = gram_err.nEnd+ offset; 
+				const abs_start = spell_err.nStart+offset; 
+				const abs_end = spell_err.nEnd+ offset; 
 
 				//console.log(`Abs start and end: ${abs_start}\t${abs_end}`);
 

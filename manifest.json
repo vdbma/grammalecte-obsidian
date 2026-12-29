@@ -1,11 +1,10 @@
 {
-	"id": "sample-plugin",
-	"name": "Sample Plugin",
+	"id": "grammalecte-obsidian",
+	"name": "Grammalecte Obsidian",
 	"version": "1.0.0",
 	"minAppVersion": "1.0.0",
-	"description": "Demonstrates some of the capabilities of the Obsidian API.",
-	"author": "Obsidian",
-	"authorUrl": "https://obsidian.md",
-	"fundingUrl": "https://obsidian.md/pricing",
-	"isDesktopOnly": false
+	"description": "A plugin to use grammalecte within obsidian.",
+	"author": "vdbma",
+	"authorUrl": "https://github.com/vdbma",
+	"isDesktopOnly": true
 }

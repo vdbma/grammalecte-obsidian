@@ -1,8 +1,28 @@
-/*
+.cm-tooltip-lint:has(> .cm-diagnostic:only-child .grammalecte-lint-message){
+    color:	var(--text-normal);
+    border-color:	var(--background-modifier-border);
+    border-radius:	var(--radius-m);
+    font-size:	var(--font-ui-small);
+    text-decoration-color:	var(--text-warning);
+}
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
+.cm-diagnostic:has(.grammalecte-lint-message){
+    color:	var(--text-normal);
+    background-color: var(--background-primary);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
 
-If your plugin does not need CSS, delete this file.
+.cm-diagnostic:has(.grammalecte-lint-message) > .cm-diagnosticText{
+    display: block;
+    flex: 0 0 100%;
+    box-sizing: border-box;
+} 
 
-*/
+.cm-diagnostic:has(.grammalecte-lint-message) .cm-diagnosticAction{
+    background-color:	var(--interactive-accent);
+    color:	var(--text-on-accent);
+}

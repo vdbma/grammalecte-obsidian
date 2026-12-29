@@ -2,21 +2,27 @@ import { App, PluginSettingTab, Setting } from 'obsidian';
 import MyPlugin from './main';
 
 /** The settings this plugin saves. */
-export interface MyPluginSettings {
+export interface GrammalecteObsidianPlugin {
 	/** An example text setting. */
-	mySetting: string;
+	grammalectePath: string;
+	pythonExe:string;
+	delay:number;
+	extraArgs:string[];
 }
 
 /** The value of each setting until the user changes it. */
-export const DEFAULT_SETTINGS: MyPluginSettings = {
-	mySetting: 'default',
+export const DEFAULT_SETTINGS: GrammalecteObsidianPlugin = {
+	grammalectePath: '~/',
+	pythonExe: "python3",
+	delay:1500, //in ms
+	extraArgs:[]
 };
 
 /** The plugin's tab in the Obsidian settings window. */
-export class SampleSettingTab extends PluginSettingTab {
-	plugin: MyPlugin;
+export class GrammalecteObsidianSettingsTab extends PluginSettingTab {
+	plugin: GrammalecteObsidianPlugin;
 
-	constructor(app: App, plugin: MyPlugin) {
+	constructor(app: App, plugin: GrammalecteObsidianPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
@@ -28,14 +34,53 @@ export class SampleSettingTab extends PluginSettingTab {
 		containerEl.empty();
 
 		new Setting(containerEl)
-			.setName('Settings #1')
-			.setDesc("It's a secret")
+			.setName('Grammalecte Path')
+			.setDesc("The path to the grammalecte-cli.py file.")
 			.addText((text) =>
 				text
-					.setPlaceholder('Enter your secret')
-					.setValue(this.plugin.settings.mySetting)
+					.setPlaceholder('/some/path/to/grammalecte')
+					.setValue(this.plugin.settings.grammalectePath)
 					.onChange(async (value) => {
-						this.plugin.settings.mySetting = value;
+						this.plugin.settings.grammalectePath = value;
+						await this.plugin.saveSettings();
+					}),
+			);
+
+		new Setting(containerEl)
+			.setName('Python interpreter / command')
+			.setDesc("Path or command to run python3")
+			.addText((text) =>
+				text
+					.setPlaceholder('python3')
+					.setValue(this.plugin.settings.pythonExe)
+					.onChange(async (value) => {
+						this.plugin.settings.pythonExe = value;
+						await this.plugin.saveSettings();
+					}),
+			);
+
+		new Setting(containerEl)
+			.setName('Delay')
+			.setDesc("Spell cheking delay (in ms)")
+			.addText((text) =>
+				text
+					.setPlaceholder('1500')
+					.setValue(this.plugin.settings.delay)
+					.onChange(async (value) => {
+						this.plugin.settings.delay = value;
+						await this.plugin.saveSettings();
+					}),
+			);
+		
+		new Setting(containerEl)
+			.setName('Extra args')
+			.setDesc("Your custom args for grammalecte-cli.py. One per line.")
+			.addTextArea((text) =>
+				text
+					.setPlaceholder("--context\n--personal_dict\n/home/user/Documents/dictionary.json")
+					.setValue(this.plugin.settings.extraArgs)
+					.onChange(async (value) => {
+						this.plugin.settings.extraArgs = value;
 						await this.plugin.saveSettings();
 					}),
 			);

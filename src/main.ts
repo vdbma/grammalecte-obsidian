@@ -229,6 +229,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 				const action_arr = sugg_arr.map<Action>(item => ({ name:item, apply(view, from, to) { view.dispatch({changes: {from, to, insert:item}}) } }));
 
 				action_arr.push({name:"Ajouter aux dictionnaires",
+								markClass: "grammalecte-add-dictionary-button",
 								apply :(view,from,to) => {
 									this.addToDictionaries(view.state.sliceDoc(from,to).toString()).then(failed => {
 										if (failed === null){

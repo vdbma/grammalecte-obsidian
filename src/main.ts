@@ -20,6 +20,7 @@ import {linter, Diagnostic, Action} from "@codemirror/lint";
 import {mkdtemp, writeFile,rm} from "fs/promises";
 import {tmpdir} from 'os';
 
+import dictionaryManager from "./python/dict_manager.py";
 
 interface GrammarError {
     nStart: number;

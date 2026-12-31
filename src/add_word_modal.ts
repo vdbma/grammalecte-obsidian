@@ -1,7 +1,8 @@
 import {
 	App,
     Modal,
-    Setting
+    Setting,
+    DropdownComponent
 } from 'obsidian';
 
 export interface GrammalecteDictionaryEntry {
@@ -37,6 +38,7 @@ export class AddWordModal extends Modal {
     verbImpersonal:boolean=false;
     verbAuxEtre:boolean=false;
     verbAuxAvoir:boolean=false; //certains verbes peuvent utiliser les deux auxilliaire....
+    private personDropdown?: DropdownComponent;
 
 
     constructor(app:App, word:string, onSubmit:(entry: GrammalecteDictionaryEntry) =>  void, onCancel:() => void) {
@@ -127,7 +129,7 @@ export class AddWordModal extends Modal {
                         .addOption(":Is","Indicatif passé simple")
                         .addOption(":Sp","Subjonctif présent")
                         .addOption(":Sq","Subjonctif imparfait")
-                        .addOption(":K","Conditionel présent")
+                        .addOption(":K","Conditionnel présent")
                         .addOption(":E","Impératif")
                         .addOption("","Non précisé")
 
@@ -154,7 +156,9 @@ export class AddWordModal extends Modal {
 
             new Setting(this.personEl)
                 .setName('Personne')
-                .addDropdown((text) => 
+                .addDropdown((text) => {
+                    this.personDropdown = text;
+
                     text
                         .addOption(":1s","1ere personne du singulier")
                         .addOption(":2s","2eme personne du singulier")
@@ -167,6 +171,7 @@ export class AddWordModal extends Modal {
                             this.verbPerson = value;
 
                         })
+                    }
                 );
         
         // propriétés avancées des verbes
@@ -230,7 +235,7 @@ export class AddWordModal extends Modal {
                         })
                 );
         new Setting(this.verbPropertiesEl)
-                .setName('Auxilliaire être ?')
+                .setName('Auxiliaire être ?')
                 .addToggle((toggle) =>
                     toggle
                         .setValue(this.verbAuxEtre)
@@ -239,7 +244,7 @@ export class AddWordModal extends Modal {
                         })
                 );
         new Setting(this.verbPropertiesEl)
-                .setName('Auxilliaire avoir ?')
+                .setName('Auxiliaire avoir ?')
                 .addToggle((toggle) =>
                     toggle
                         .setValue(this.verbAuxAvoir)
@@ -342,6 +347,7 @@ export class AddWordModal extends Modal {
         this.verbEl.style.display = (this.category === ":V") ? "" : "none";
         this.personEl.style.display =  this.hasPerson() ? "" : "none";
         this.verbPropertiesEl.style.display =  this.showVerbProperties ? "" : "none";
+        this.updatePersonOptions();
     }
 
     private buildVerbTags():string {
@@ -356,6 +362,19 @@ export class AddWordModal extends Modal {
         + this.verbForm
         + (this.hasPerson() ? this.verbPerson : "")
         + (this.hasGenderAndNumber() ? this.gender + this.number : "");
+    }
+
+    private updatePersonOptions():void{
+        if (!this.personDropdown) {
+            return;
+        }
+        for (const option of Array.from(this.personDropdown.selectEl.options)) {
+            option.disabled = (this.verbForm === ":E" && ![":2s", ":1p", ":2p"].includes(option.value));
+        }
+        if (this.verbForm === ":E" && ![":2s", ":1p", ":2p"].includes(this.verbPerson)){
+            this.verbPerson = ":2s";
+            this.personDropdown.setValue(this.verbPerson);
+        }
     }
 }
 

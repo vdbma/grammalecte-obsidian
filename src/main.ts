@@ -24,6 +24,8 @@ import {tmpdir} from 'os';
 
 import dictionaryManager from "./python/dict_manager.py";
 
+import { AddWordModal,GrammalecteDictionaryEntry } from './add_word_modal';
+
 interface GrammarError {
     nStart: number;
     nEnd: number;
@@ -78,8 +80,11 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 
 	}
 
-	async addToDictionaries(word:string):Promise<boolean>{
+	async addToDictionaries(word:string):Promise<boolean | null>{
 		const gram_dict_return_code = await this.addToGrammalecteDictionary(word);
+		if (gram_dict_return_code === null){
+			return null;
+		}
 		if (this.settings.syncObsDict){
 			const obs_dict_return_code = this.addToObsidianDictionary(word);
 			return obs_dict_return_code || gram_dict_return_code;
@@ -89,17 +94,25 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 
 	}
 
-	async addToGrammalecteDictionary(word:string):Promise<boolean>{
+	async addToGrammalecteDictionary(word:string):Promise<boolean|null>{
 		const pd_path = this.getPersonalDictionaryPath();
 		if (pd_path === null){
 			new Notice("Erreur : No personnal dictionary found.");
 			return true;
 		}
+		const gramEntry = await this.promptDictionaryEntry(word);
 
+		if (gramEntry === null){
+			new Notice("Erreur : Pas d'entrée.");
+			return null;
+		}
 
 		const returnCodePromise = new Promise<boolean>((resolve,reject) => {
 
-				let cli_args:string[] = ["-c",dictionaryManager,pd_path,word,word,":H",'--grammalecte-dir',this.settings.grammalectePath];
+
+
+
+				let cli_args:string[] = ["-c",dictionaryManager,pd_path,gramEntry.word,gramEntry.lemma,gramEntry.tags,'--grammalecte-dir',this.settings.grammalectePath];
 
 				const pythonHelper = spawn(this.settings.pythonExe, cli_args);     
 				
@@ -124,6 +137,19 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 		const spellSession:Session = getCurrentWebContents().session;
 		return !spellSession.addWordToSpellCheckerDictionary(word); // 0 if success
 	}
+
+	promptDictionaryEntry(word: string): Promise<GrammalecteDictionaryEntry | null>{
+		const gramEntry = new Promise<GrammalecteDictionaryEntry | null>((resolve) => {
+			const addWordModal = new AddWordModal(this.app,word,(entry) => {
+				resolve(entry);
+			},
+		() => resolve(null)) // on cancel, do nothing
+			addWordModal.open();
+
+		});
+		return gramEntry;
+	}
+
 
 	parseDiagnostics(grammalecte_json_out_raw:string, full_text:string) {
 		/*
@@ -205,6 +231,9 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 				action_arr.push({name:"Ajouter aux dictionnaires",
 								apply :(view,from,to) => {
 									this.addToDictionaries(view.state.sliceDoc(from,to).toString()).then(failed => {
+										if (failed === null){
+											return;
+										}
 										if (failed){
 											new Notice('Erreur : "'+view.state.sliceDoc(from,to)+'" n\'a pas été ajouté au dictionnaire.');
 										} else {

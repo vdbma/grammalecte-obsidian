@@ -15,7 +15,7 @@ import {existsSync} from "fs";
 import { spawn } from 'child_process';
 import path from 'path';
 
-import {linter, Diagnostic, Action} from "@codemirror/lint";
+import {linter, Diagnostic, Action, forceLinting} from "@codemirror/lint";
 
 import {mkdtemp, writeFile,rm} from "fs/promises";
 import {tmpdir} from 'os';
@@ -76,8 +76,8 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 
 	}
 
-	addToDictionaries(word:string):boolean{
-		const gram_dict_return_code = this.addToGrammalecteDictionary(word);
+	async addToDictionaries(word:string):Promise<boolean>{
+		const gram_dict_return_code = await this.addToGrammalecteDictionary(word);
 		if (this.settings.syncObsDict){
 			const obs_dict_return_code = this.addToObsidianDictionary(word);
 			return obs_dict_return_code || gram_dict_return_code;
@@ -87,8 +87,35 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 
 	}
 
-	addToGrammalecteDictionary(word:string):boolean{
-		return true;
+	async addToGrammalecteDictionary(word:string):Promise<boolean>{
+		const pd_path = this.getPersonalDictionaryPath();
+		if (pd_path === null){
+			new Notice("Erreur : No personnal dictionary found.");
+			return true;
+		}
+
+
+		const returnCodePromise = new Promise<boolean>((resolve,reject) => {
+
+				let cli_args:string[] = ["-c",dictionaryManager,pd_path,word,word,":H",'--grammalecte-dir',this.settings.grammalectePath];
+
+				const pythonHelper = spawn(this.settings.pythonExe, cli_args);     
+				
+				pythonHelper.stderr.on('data', (data) => {
+					console.error(`stderr: ${data}`);
+					new Notice(`Error:\n${data}`);
+				});
+
+				pythonHelper.stdout.resume();
+			
+				pythonHelper.on('close', (code) => {
+					resolve(code != 0);
+				});
+				pythonHelper.on("error", reject);
+
+			});
+
+			return await returnCodePromise;
 	}
 
 	addToObsidianDictionary(word:string):boolean{
@@ -175,12 +202,17 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 
 				action_arr.push({name:"Ajouter aux dictionnaires",
 								apply :(view,from,to) => {
-									if (this.addToDictionaries(view.state.sliceDoc(from,to).toString())) {
-										new Notice('Erreur : "'+view.state.sliceDoc(from,to)+'" n\'a pas été ajouté au dictionnaire.');
-									} else {
-										new Notice('"'+view.state.sliceDoc(from,to)+'" ajouté au dictionnaire.');
-									}
-
+									this.addToDictionaries(view.state.sliceDoc(from,to).toString()).then(failed => {
+										if (failed){
+											new Notice('Erreur : "'+view.state.sliceDoc(from,to)+'" n\'a pas été ajouté au dictionnaire.');
+										} else {
+											new Notice('"'+view.state.sliceDoc(from,to)+'" ajouté au dictionnaire.');
+											forceLinting(view);
+										}
+									}).catch(error => {
+										console.error(error);
+										new Notice("Erreur lors de l'ajout au dictionnaire.");
+									});
 								}
 				});
 
@@ -230,7 +262,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 					}
 				}
 				
-				if (existsSync(pd_path)){
+				if (pd_path !== null && existsSync(pd_path)) {
 					cli_args.push("--personal_dict",pd_path);
 				} else if (this.settings.dictScope === "global") {
 					new Notice("Erreur : Le dictionnaire personnel pour Grammalecte n'a pas été trouvé ou ne peut pas être accédé par obsidian.");

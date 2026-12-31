@@ -12,7 +12,7 @@ import {
 import { spawn } from 'child_process';
 import path from 'path';
 
-import {linter, Diagnostic} from "@codemirror/lint";
+import {linter, Diagnostic, Action} from "@codemirror/lint";
 
 import {mkdtemp, writeFile,rm} from "fs/promises";
 import {tmpdir} from 'os';
@@ -45,11 +45,22 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 	/** The current settings, loaded in {@link GrammalecteObsidianPlugin.onload}. */
 	settings!: GrammalecteObsidianPluginSettings;
 
-	/**
-	 * Called when the plugin is enabled. Register commands, views and
-	 * event handlers here, so Obsidian can remove them when the plugin
-	 * is disabled.
-	 */
+	addToDictionaries(word:string){
+		const obs_dict_return_code = this.addToObsidianDictionary(word);
+		const gram_dict_return_code = this.addToGrammalecteDictionary(word);
+
+		return obs_dict_return_code || gram_dict_return_code;
+	}
+
+	addToGrammalecteDictionary(word:string){
+		return 0;
+	}
+
+	addToObsidianDictionary(word:string){
+		const spellSession = require("electron").remote.getCurrentWebContents().session;
+		return !spellSession.addWordToSpellCheckerDictionary(word); // 0 if success
+	}
+
 	parseDiagnostics(grammalecte_json_out_raw:string, full_text:string) {
 		/*
 		This functions takes the string outputed by grammalecte-cli.py --json ...
@@ -123,6 +134,22 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 				const spell_message = "Mot inconnu.";
 								
 				const sugg_arr:string[] = spell_err.aSuggestions ?? [];
+				
+				// dict en compréhension
+				const action_arr = sugg_arr.map<Action>(item => ({ name:item, apply(view, from, to) { view.dispatch({changes: {from, to, insert:item}}) } }));
+
+				console.log(action_arr);
+
+				action_arr.push({name:"Ajouter aux dictionnaires",
+								apply :(view,from,to) => {
+									if (this.addToDictionaries(view.state.sliceDoc(from,to).toString())) {
+										new Notice('Erreur : "'+view.state.sliceDoc(from,to)+'" n\'a pas été ajouté au dictionnaire.');
+									} else {
+										new Notice('"'+view.state.sliceDoc(from,to)+'" ajouté au dictionnaire.');
+									}
+
+								}
+				});
 
 
 				diagnostics.push({
@@ -131,7 +158,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 					severity: "error",
 					message: spell_message ,
 					markClass:"grammalecte-lint-mark",
-					actions:sugg_arr.map(item => ({ name:item, apply(view, from, to) { view.dispatch({changes: {from, to, insert:item}}) } })), // dict en compréhension
+					actions:action_arr, 
 
 					renderMessage(view) { 
 						let div = view.dom.ownerDocument.createElement("div");

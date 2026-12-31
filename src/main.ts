@@ -11,6 +11,8 @@ import {
 } from './settings';
 
 import {existsSync} from "fs";
+import { getCurrentWebContents } from "@electron/remote";
+import {Session} from "electron";
 
 import { spawn } from 'child_process';
 import path from 'path';
@@ -119,7 +121,7 @@ export default class GrammalecteObsidianPlugin extends Plugin {
 	}
 
 	addToObsidianDictionary(word:string):boolean{
-		const spellSession = require("electron").remote.getCurrentWebContents().session;
+		const spellSession:Session = getCurrentWebContents().session;
 		return !spellSession.addWordToSpellCheckerDictionary(word); // 0 if success
 	}
 

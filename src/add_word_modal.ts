@@ -2,7 +2,8 @@ import {
 	App,
     Modal,
     Setting,
-    DropdownComponent
+    DropdownComponent,
+    Notice
 } from 'obsidian';
 
 export interface GrammalecteDictionaryEntry {
@@ -40,6 +41,8 @@ export class AddWordModal extends Modal {
     verbAuxAvoir:boolean=false; //certains verbes peuvent utiliser les deux auxilliaire....
     private personDropdown?: DropdownComponent;
 
+    private tagsPreviewEl: HTMLSpanElement;
+
 
     constructor(app:App, word:string, onSubmit:(entry: GrammalecteDictionaryEntry) =>  void, onCancel:() => void) {
         super(app);
@@ -56,9 +59,7 @@ export class AddWordModal extends Modal {
                     text
                         .setPlaceholder('motbizarre')
                         .setValue(this.word)
-                        .onChange((value) => {
-                            this.word = value;
-                        }),
+                        .setDisabled(true),
                 );
         new Setting(this.contentEl)
                 .setName('Lemme')
@@ -112,6 +113,7 @@ export class AddWordModal extends Modal {
                         .setValue(this.verbGroup)
                         .onChange((value) => {
                             this.verbGroup = value;
+                            this.updateTagsPreview();
 
                         })
                     );
@@ -169,6 +171,7 @@ export class AddWordModal extends Modal {
                         .setValue(this.verbPerson)
                         .onChange((value) => {
                             this.verbPerson = value;
+                            this.updateTagsPreview();
 
                         })
                     }
@@ -185,6 +188,7 @@ export class AddWordModal extends Modal {
                         .setValue(this.verbIntransitive)
                         .onChange((value) => {
                             this.verbIntransitive = value;
+                            this.updateTagsPreview();
                         })
                 );
         new Setting(this.verbPropertiesEl)
@@ -194,6 +198,7 @@ export class AddWordModal extends Modal {
                         .setValue(this.verbDirectTransitive)
                         .onChange((value) => {
                             this.verbDirectTransitive = value;
+                            this.updateTagsPreview();
                         })
                 );
         new Setting(this.verbPropertiesEl)
@@ -203,6 +208,7 @@ export class AddWordModal extends Modal {
                         .setValue(this.verbIndirectTransitive)
                         .onChange((value) => {
                             this.verbIndirectTransitive = value;
+                            this.updateTagsPreview();
                         })
                 );
         new Setting(this.verbPropertiesEl)
@@ -222,6 +228,7 @@ export class AddWordModal extends Modal {
                         .setValue(this.verbPronominal)
                         .onChange((value) => {
                             this.verbPronominal = value;
+                            this.updateTagsPreview();
 
                         })
                 );
@@ -232,6 +239,7 @@ export class AddWordModal extends Modal {
                         .setValue(this.verbImpersonal)
                         .onChange((value) => {
                             this.verbImpersonal = value;
+                            this.updateTagsPreview();
                         })
                 );
         new Setting(this.verbPropertiesEl)
@@ -241,6 +249,7 @@ export class AddWordModal extends Modal {
                         .setValue(this.verbAuxEtre)
                         .onChange((value) => {
                             this.verbAuxEtre = value;
+                            this.updateTagsPreview();
                         })
                 );
         new Setting(this.verbPropertiesEl)
@@ -250,6 +259,7 @@ export class AddWordModal extends Modal {
                         .setValue(this.verbAuxAvoir)
                         .onChange((value) => {
                             this.verbAuxAvoir = value;
+                            this.updateTagsPreview();
                         })
                 );
         
@@ -269,7 +279,7 @@ export class AddWordModal extends Modal {
                         .setValue(this.gender)
                         .onChange((value) => {
                             this.gender = value;
-
+                            this.updateTagsPreview();
                         })
                     );
         new Setting(this.accordEl)
@@ -283,10 +293,16 @@ export class AddWordModal extends Modal {
                         .setValue(this.number)
                         .onChange((value) => {
                             this.number = value;
-
+                            this.updateTagsPreview();
                         })
+                    
                 );
 
+
+        // previsualisation du code de mot généré
+        const tagsSetting = new Setting(this.contentEl)
+                .setName("Tag Grammalecte généré");
+        this.tagsPreviewEl = tagsSetting.controlEl.createSpan();
 
         // boutons ajouter / annuler
 
@@ -296,9 +312,13 @@ export class AddWordModal extends Modal {
                         .setButtonText('Ajouter')
                         .setCta()
                         .onClick(() => {
+                            if (!this.word.trim() || !this.lemma.trim()) {
+                                new Notice("Le mot et le lemme doivent être renseignés.");
+                                return;
+                            }
                             onSubmit({
                                 word:this.word,
-                                lemma:this.lemma,
+                                lemma:this.lemma.trim(),
                                 tags:this.buildTags()
                             });
                             this.submitted = true;
@@ -348,6 +368,7 @@ export class AddWordModal extends Modal {
         this.personEl.style.display =  this.hasPerson() ? "" : "none";
         this.verbPropertiesEl.style.display =  this.showVerbProperties ? "" : "none";
         this.updatePersonOptions();
+        this.updateTagsPreview();
     }
 
     private buildVerbTags():string {
@@ -375,6 +396,10 @@ export class AddWordModal extends Modal {
             this.verbPerson = ":2s";
             this.personDropdown.setValue(this.verbPerson);
         }
+    }
+
+    private updateTagsPreview(): void {
+        this.tagsPreviewEl.textContent = this.buildTags();
     }
 }
 

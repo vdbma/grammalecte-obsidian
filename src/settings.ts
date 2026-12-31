@@ -8,6 +8,9 @@ export interface GrammalecteObsidianPluginSettings {
 	pythonExe:string;
 	delay:number;
 	extraArgs:string;
+	dictScope: "local" | "global";
+	globalDictPath:string;
+	syncObsDict:boolean;
 }
 
 /** The value of each setting until the user changes it. */
@@ -15,7 +18,10 @@ export const DEFAULT_SETTINGS: GrammalecteObsidianPluginSettings = {
 	grammalectePath: '~/',
 	pythonExe: "python3",
 	delay:1500, //in ms
-	extraArgs:""
+	extraArgs:"",
+	dictScope:"local",
+	globalDictPath:"",
+	syncObsDict:false
 };
 
 /** The plugin's tab in the Obsidian settings window. */
@@ -84,5 +90,51 @@ export class GrammalecteObsidianSettingsTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					}),
 			);
+
+		new Setting(containerEl)
+			.setName('Dictionary scope')
+			.setDesc("Local or global dictionary.")
+			.addDropdown((text) => 
+				text
+					.addOption("local","Dictionnaire Local (ce vault uniquement).")
+					.addOption("global","Dictionnaire Global (tous vos vaults).")
+					.setValue(this.plugin.settings.dictScope)
+					.onChange(async (value) => {
+						if (value === "local" || value === "global") {
+							this.plugin.settings.dictScope = value;
+						}
+						await this.plugin.saveSettings();
+						this.display();
+
+					})
+			);
+
+			if (this.plugin.settings.dictScope === "global") {
+				new Setting(containerEl)
+					.setName('Global dictionary path')
+					.setDesc("The path to you global dictionary .json file.")
+					.addTextArea((text) =>
+						text
+							.setPlaceholder("/home/user/Documents/dictionary.json")
+							.setValue(this.plugin.settings.globalDictPath)
+							.onChange(async (value) => {
+								this.plugin.settings.globalDictPath = value;
+								await this.plugin.saveSettings();
+							}),
+				);
+			}
+			new Setting(containerEl)
+				.setName('Syncronise dictionary ?')
+				.setDesc("Sync global obsidian dictionary as well ?")
+				.addToggle((text) =>
+					text
+						.setValue(this.plugin.settings.syncObsDict)
+						.onChange(async (value) => {
+							this.plugin.settings.syncObsDict = value;
+							await this.plugin.saveSettings();
+						}),
+			);
+			
 	}
+
 }
